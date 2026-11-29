@@ -257,7 +257,7 @@ function polyGame(){
   b.onclick=function(){if(window.speechSynthesis&&window.speechSynthesis.speaking){stopSpeak();}else{speak(fullText());}};
   document.body.appendChild(b);
   var st=document.getElementById('stage');lastPrompt=promptText();
-  new MutationObserver(function(){var pt=promptText();if(pt&&pt!==lastPrompt){lastPrompt=pt;clearTimeout(window.__tts);window.__tts=setTimeout(function(){speak(fullText());},450);}}).observe(st,{childList:true,subtree:true});
+  new MutationObserver(function(){var pt=promptText();if(pt&&pt!==lastPrompt){lastPrompt=pt;stopSpeak();}}).observe(st,{childList:true,subtree:true});
 })();
 </script>
 </body>
