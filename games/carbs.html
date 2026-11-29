@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>משחק · פחמימות</title>
+<style>
+  :root{--green:#1E7A3D;--dk:#10301D;--lime:#8BC34A;--gold:#F0A83A;--ink:#16241C;
+    --muted:#5F6F64;--card:#F6F9F4;--greensoft:#E4F1E4;--line:#D8E2D5;--coral:#E85D2F;--coralsoft:#FBE7DF;
+    --mono:#3E8FC4;--di:#8E6BA8;--poly:#4FA23F;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:linear-gradient(160deg,#0d2a19,#164a2b);
+    color:var(--ink);min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 14px 80px;overflow-x:hidden}
+  .app{width:100%;max-width:600px}
+  .stage{background:#fff;border-radius:22px;padding:22px 18px 24px;box-shadow:0 18px 50px rgba(0,0,0,.32)}
+  .kicker{color:var(--gold);font-weight:800;font-size:14px;text-align:center;margin-bottom:6px}
+  h1{font-size:25px;text-align:center;margin-bottom:6px}
+  .sub{color:var(--muted);font-size:16px;line-height:1.6;margin-bottom:18px;text-align:center}
+  .ask{text-align:center;font-size:17px;font-weight:700;color:var(--ink);margin-bottom:14px;line-height:1.45}
+  .src{display:inline-block;background:#FFF4D6;color:#8a6400;font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px;margin-bottom:10px}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:none;border-radius:16px;padding:16px;font-size:18px;font-weight:800;font-family:inherit;cursor:pointer;background:var(--green);color:#fff;box-shadow:0 8px 20px rgba(30,122,61,.35);transition:transform .12s;margin-bottom:12px}
+  .btn:active{transform:scale(.97)}
+  .btn.gold{background:var(--gold);color:var(--dk)}
+  .btn.ghost{background:#fff;color:var(--green);border:2px solid var(--line);box-shadow:none}
+  .top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .bar{flex:1;height:12px;background:var(--greensoft);border-radius:99px;overflow:hidden}
+  .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--lime),var(--green));border-radius:99px;transition:width .45s}
+  .score{font-weight:800;color:var(--green);font-size:14px;white-space:nowrap;background:var(--greensoft);padding:6px 12px;border-radius:99px}
+  .score b{color:var(--gold)}
+  .prod{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;text-align:center;margin-bottom:12px}
+  .prod .em{font-size:52px;line-height:1}.prod .nm{font-size:26px;font-weight:800;margin-top:4px}
+  .prod .hint{font-size:14px;color:var(--muted);margin-top:4px}
+  .bins{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .bin{border:none;border-radius:15px;padding:16px 6px;font-size:16px;font-weight:800;font-family:inherit;color:#fff;cursor:pointer;line-height:1.3;transition:transform .12s;min-height:86px}
+  .bin small{display:block;font-size:12px;font-weight:600;opacity:.9;margin-top:4px}
+  .bin:active{transform:scale(.96)}.bin[disabled]{cursor:default}
+  .b-mono{background:var(--mono)}.b-di{background:var(--di)}.b-poly{background:var(--poly)}
+  .bin.dim{opacity:.3}.bin.right{outline:4px solid #10301D}.bin.wrongpick{outline:4px solid var(--coral)}
+  .opts{display:grid;gap:10px}
+  .opt{display:flex;align-items:center;gap:12px;text-align:right;width:100%;background:#fff;border:2px solid var(--line);border-radius:15px;padding:15px 16px;font-size:17px;font-weight:600;font-family:inherit;color:var(--ink);cursor:pointer}
+  .opt .l{width:30px;height:30px;border-radius:50%;background:var(--greensoft);color:var(--green);display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+  .opt[disabled]{cursor:default}
+  .opt.correct{border-color:var(--green);background:#EBF7EE}
+  .opt.wrong{border-color:var(--coral);background:var(--coralsoft)}
+  .fb{margin-top:14px;border-radius:14px;padding:13px 15px;font-size:15px;line-height:1.55;display:none}
+  .fb.show{display:block}
+  .fb.ok{background:#DFF3E2;color:#155e2c;border:1.5px solid #9ed3ac}
+  .fb.no{background:var(--coralsoft);color:#9E3417;border:1.5px solid #e9b6a3}
+  .next{margin-top:12px;display:none}.next.show{display:block}
+  .footer{text-align:center;color:#9DB3A2;font-size:12px;margin-top:14px}
+  .result{text-align:center}
+  .medal{font-size:64px;margin-bottom:6px}
+  .rmsg{font-size:19px;font-weight:800;color:var(--green);margin:6px 0}
+  .rmsg b{color:var(--gold);font-size:24px}
+  .rsub{color:var(--muted);font-size:16px;margin:10px 0 16px}
+  .confetti{position:fixed;top:-10px;width:10px;height:14px;z-index:5;border-radius:2px;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="stage" id="stage"></div>
+  <div class="footer">מדעי התזונה · פרק 3 · פחמימות · משחק — גרבי מרי</div>
+</div>
+<script>
+const stage=document.getElementById('stage');
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function burst(){const cols=['#3E8FC4','#8E6BA8','#4FA23F','#F0A83A','#E85D2F'];
+  for(let i=0;i<75;i++){const c=document.createElement('div');c.className='confetti';
+    c.style.left=Math.random()*100+'vw';c.style.background=cols[i%cols.length];document.body.appendChild(c);
+    const dur=2200+Math.random()*1600,dx=(Math.random()-.5)*220;
+    c.animate([{transform:'translate(0,0)'},{transform:`translate(${dx}px,102vh) rotate(${720*(Math.random()>.5?1:-1)}deg)`}],{duration:dur,easing:'cubic-bezier(.3,.6,.5,1)'});
+    setTimeout(()=>c.remove(),dur);}}
+function resultScreen(score,total,again){
+  const pct=Math.round(score/total*100);
+  const medal=pct===100?'🏆':pct>=70?'🥇':pct>=50?'🥈':'🌱';
+  const msg=pct>=70?'מצוין! אתם מוכנים לשאלות האלה בבגרות.':'כל הכבוד על התרגול! נסו שוב ותשתפרו.';
+  stage.innerHTML=`<div class="result"><div class="medal">${medal}</div><div class="kicker">סיום</div>
+    <div class="rmsg">ענית נכון על <b>${score}</b> מתוך ${total}</div>
+    <div class="bar" style="max-width:220px;margin:12px auto"><i style="width:${pct}%"></i></div>
+    <div class="rsub">${msg}</div>
+    <button class="btn" id="again">↺ שחקו שוב</button><button class="btn ghost" id="back">↩ חזרה לתפריט</button></div>`;
+  document.getElementById('again').onclick=again;document.getElementById('back').onclick=menu;
+  if(pct>=70)burst();
+}
+
+/* ---------- MENU ---------- */
+function menu(){
+  stage.innerHTML=`<div style="text-align:center">
+    <div style="font-size:44px">🍞🍯🥔</div>
+    <div class="kicker">פרק 3 · פחמימות</div>
+    <h1>בחרו משחק</h1>
+    <div class="sub">שלושה תרגולים. מומלץ לשחק בכולם!<br>במאגר 28 שאלות בגרות וסיכום — בכל סבב 12 אחרות.</div>
+    <button class="btn gold" id="g1">🧩 מיינו סוכרים לקבוצות</button>
+    <button class="btn" id="g3" style="background:#4FA23F">🌾 מיון רב-סוכרים</button>
+    <button class="btn" id="g2">🎓 שאלות בגרות אמיתיות</button></div>`;
+  document.getElementById('g1').onclick=sortGame;
+  document.getElementById('g2').onclick=examGame;
+  document.getElementById('g3').onclick=polyGame;
+}
+
+/* ---------- GAME 1: sort sugars ---------- */
+function sortGame(){
+  const ITEMS=[
+    {nm:"גלוקוז",em:"🍇",h:"הסוכר שבדם",g:"mono",why:"גלוקוז הוא חד-סוכר — יחידה אחת. ממנו בנויים כל שאר הסוכרים."},
+    {nm:"פרוקטוז",em:"🍎",h:"סוכר הפירות",g:"mono",why:"פרוקטוז (סוכר פירות) הוא חד-סוכר."},
+    {nm:"גלקטוז",em:"🥛",h:"חלק מסוכר החלב",g:"mono",why:"גלקטוז הוא חד-סוכר — חלק מסוכר החלב."},
+    {nm:"סוכרוז",em:"🍬",h:"הסוכר הלבן",g:"di",why:"סוכרוז = גלוקוז + פרוקטוז. שתי יחידות — דו-סוכר."},
+    {nm:"לקטוז",em:"🥛",h:"סוכר החלב",g:"di",why:"לקטוז = גלוקוז + גלקטוז — דו-סוכר."},
+    {nm:"מלטוז",em:"🌾",h:"סוכר הלתת",g:"di",why:"מלטוז = גלוקוז + גלוקוז — דו-סוכר."},
+    {nm:"עמילן",em:"🥔",h:"בתפוח אדמה ובלחם",g:"poly",why:"עמילן הוא רב-סוכר — חומר התשמורת של הצמח."},
+    {nm:"גליקוגן",em:"⚡",h:"מאגר הסוכר בכבד",g:"poly",why:"גליקוגן הוא רב-סוכר — חומר התשמורת של גוף האדם."},
+    {nm:"תאית",em:"🥬",h:"סיב תזונתי",g:"poly",why:"תאית היא רב-סוכר — סיב תזונתי שהגוף לא מעכל."},
+    {nm:"פקטין",em:"🍏",h:"סיב בתפוחים",g:"poly",why:"פקטין הוא רב-סוכר — סיב תזונתי מסיס במים."},
+  ];
+  const NAMES={mono:"חד-סוכר",di:"דו-סוכר",poly:"רב-סוכר"};
+  let deck=shuffle(ITEMS),idx=0,score=0,answered=false;
+  function render(){
+    answered=false; if(idx>=deck.length) return resultScreen(score,deck.length,sortGame);
+    const it=deck[idx],prog=Math.round(idx/deck.length*100);
+    stage.innerHTML=`<div class="top"><div class="score">ניקוד <b>${score}</b>/${deck.length}</div><div class="bar"><i style="width:${prog}%"></i></div></div>
+      <div class="kicker">מיון סוכרים · ${idx+1} מתוך ${deck.length}</div>
+      <div class="prod"><div class="em">${it.em}</div><div class="nm">${it.nm}</div><div class="hint">${it.h}</div></div>
+      <div class="ask">לאיזו קבוצה הוא שייך?</div>
+      <div class="bins">
+        <button class="bin b-mono" data-g="mono">חד-סוכר<small>יחידה אחת</small></button>
+        <button class="bin b-di" data-g="di">דו-סוכר<small>2 יחידות</small></button>
+        <button class="bin b-poly" data-g="poly">רב-סוכר<small>הרבה יחידות</small></button>
+      </div>
+      <div class="fb" id="fb"></div>
+      <div class="next" id="nextwrap"><button class="btn gold" id="nx">${idx===deck.length-1?'לתוצאות ←':'הבא ←'}</button></div>`;
+    stage.querySelectorAll('.bin').forEach(b=>b.onclick=()=>pick(b,it));
+    document.getElementById('nx').onclick=()=>{idx++;render();};
+  }
+  function pick(b,it){ if(answered)return; answered=true;
+    const ok=b.dataset.g===it.g; if(ok)score++;
+    stage.querySelectorAll('.bin').forEach(x=>{x.disabled=true;
+      if(x.dataset.g===it.g)x.classList.add('right'); else if(x===b)x.classList.add('wrongpick'); else x.classList.add('dim');});
+    const fb=document.getElementById('fb'); fb.className='fb show '+(ok?'ok':'no');
+    fb.innerHTML=`<b>${ok?'נכון! ✓':'לא מדויק ✗'}</b> ${it.nm} — ${NAMES[it.g]}.<br>${it.why}`;
+    document.getElementById('nextwrap').classList.add('show');
+  }
+  render();
+}
+
+/* ---------- GAME 2: real bagrut MC ---------- */
+function examGame(){
+  const Q=[
+   {src:"תשע״ח · תשפ״ב",q:"מהו סוכרוז (סוכר לבן)?",o:["חד-סוכר","דו-סוכר","רב-סוכר","סיב תזונתי"],c:1,why:"סוכרוז = גלוקוז + פרוקטוז, שני חד-סוכרים — לכן הוא דו-סוכר."},
+   {src:"תשע״ח · תשפ״ב",q:"מהו הטיפול המיידי לאדם שיש בדמו ערך נמוך של סוכר (היפוגליקמיה)?",o:["משקה או מזון עם סוכר","משקה או מזון עם ממתיק מלאכותי","הזרקת אינסולין","הזרקת אטרופין"],c:0,why:"כשהסוכר בדם נמוך צריך להעלות אותו מהר — עם סוכר. אינסולין דווקא מוריד סוכר."},
+   {src:"תשע״ט",q:"באיזה מזון כמות הסיבים התזונתיים היא הגבוהה ביותר?",o:["חלב קוקוס","פסטה","אורז מלא","ביצים"],c:2,why:"אורז מלא הוא דגן מלא — עשיר בסיבים. בביצים ובחלב אין סיבים כלל."},
+   {src:"תשע״ט · תשפ״ב",q:"מדוע מומלץ להמעיט בצריכת פחמימות פשוטות?",o:["כי הן עלולות לגרום לשיטיון","כי הן בעלות ערך תזונתי נמוך","כי הן מתוקות מדי","כי הן קשות לעיכול"],c:1,why:"פחמימות פשוטות הן ״קלוריות ריקות״ — אנרגיה בלי ויטמינים, מינרלים וסיבים."},
+   {src:"תשע״ט",q:"איזו פחמימה אינה מסיסה במים?",o:["מלטוז","גליקוגן","לקטוז","פרוקטוז"],c:1,why:"גליקוגן הוא רב-סוכר, ורב-סוכרים לא מסיסים במים. השאר חד/דו-סוכרים — מסיסים."},
+   {src:"תשע״ט",q:"רגישות לסוכר החלב נובעת ממחסור ב:",o:["לקטוז","לקטאז","סוכרוז","סוכראז"],c:1,why:"לקטאז הוא האנזים שמפרק את לקטוז (סוכר החלב). כשהוא חסר — יש רגישות."},
+   {src:"תש״ף · תשפ״ב",q:"באיזה סעיף מופיעות רק פחמימות מורכבות?",o:["גלוקוז, עמילן, תאית","פרוקטוז, גלוקוז, לקטוז","פקטין, לקטוז, גלוקוז","עמילן, גליקוגן, תאית"],c:3,why:"עמילן, גליקוגן ותאית — שלושתם רב-סוכרים (פחמימות מורכבות)."},
+   {src:"תש״ף",q:"ממה מורכב עמילן?",o:["ממולקולות גלוקוז","ממולקולות גליצרול","מחומצות אמינו","ממולקולות פרוקטוז"],c:0,why:"עמילן הוא שרשרת ארוכה של יחידות גלוקוז."},
+   {src:"תשפ״ה",q:"מהו המקור העיקרי לגלוקוז בגוף?",o:["שומנים","חלבונים","פחמימות","ויטמינים"],c:2,why:"הפחמימות מתפרקות בעיכול לגלוקוז — הן המקור העיקרי שלו."},
+   {src:"תשפ״ו",q:"באיזה סעיף מופיע חד-סוכר?",o:["גלוקוז","לקטוז","מלטוז","סוכרוז"],c:0,why:"גלוקוז הוא חד-סוכר. לקטוז, מלטוז וסוכרוז הם דו-סוכרים."},
+   {src:"מבדק מסכם · ספר",q:"פחמימות הן המקור העיקרי ל:",o:["שומנים","דיכאון","אנרגיה","פוטוסינתזה"],c:2,why:"התפקיד העיקרי של הפחמימות — לספק אנרגיה (דלק) לכל תאי הגוף."},
+   {src:"מבדק מסכם · ספר",q:"מקור השם ״פחמימה״ הוא:",o:["פחמן ומימן","פחמן ומים","פחמן ומאמה","פחם ומימן"],c:1,why:"״פחמימה״ = פחמן + מים."},
+   {src:"מבדק מסכם · ספר",q:"כמה קלוריות יש בגרם אחד של פחמימה?",o:["9 קלוריות","4 קלוריות","3 קלוריות","8 קלוריות"],c:1,why:"גרם פחמימה = 4 קלוריות (כמו חלבון). שומן = 9."},
+   {src:"מבדק מסכם · ספר",q:"פחמימות פשוטות ידועות גם בשם:",o:["פחמימות ריקות","פחמימות מורכבות","עמילן","סיבים תזונתיים"],c:0,why:"פחמימות פשוטות = ״פחמימות ריקות״ / ״קלוריות ריקות״ — אנרגיה בלי ערך תזונתי."},
+   {src:"מבדק מסכם · ספר",q:"איזה סוכר פשוט נמצא בחלב?",o:["סוכרוז","לקטוז","מלטוז","פרוקטוז"],c:1,why:"לקטוז הוא סוכר החלב (גלוקוז + גלקטוז)."},
+   {src:"מבדק מסכם · ספר",q:"מה ההבדל בין פחמימות פשוטות לפחמימות מורכבות?",o:["פשוטות מתפרקות ונספגות לאט יותר","פשוטות תורמות יותר לבריאות","פשוטות מתפרקות ונספגות מהר יותר","אף תשובה אינה נכונה"],c:2,why:"פחמימות פשוטות מתפרקות ונספגות מהר; מורכבות — לאט."},
+   {src:"מבדק מסכם · ספר",q:"חומר התשמורת המורכב מיחידות סוכר בבעלי חיים הוא:",o:["שומן","חלבון","תאית","גליקוגן"],c:3,why:"גליקוגן — בנוי מהרבה יחידות גלוקוז. שומן הוא גם חומר תשמורת, אבל לא מיחידות סוכר."},
+   {src:"מבדק מסכם · ספר",q:"הסוכר במזון בעל ערך גליקמי גבוה:",o:["נספג מהר","נספג לאט","לא נספג כלל","נספג מהר ובהמשך לאט"],c:0,why:"ערך גליקמי גבוה = הסוכר נספג מהר ומקפיץ את רמת הסוכר בדם."},
+   {src:"תשפ״ד",q:"מאילו יסודות מורכבות הפחמימות?",o:["גופרית, פחמן, מימן","פחמן, מימן, חנקן","פחמן, מימן, חמצן","פחמן, חמצן, חנקן"],c:2,why:"פחמימות = פחמן, מימן וחמצן (C, H, O). מכאן גם השם: ״פחמן + מים״."},
+   {src:"תשפ״ג",q:"מה מהבאים הוא דו-סוכר?",o:["חלבון","סוכרזית","לקטוז","גלוטן"],c:2,why:"לקטוז (סוכר החלב) = גלוקוז + גלקטוז — דו-סוכר. סוכרזית היא ממתיק מלאכותי."},
+   {src:"תשפ״ו",q:"צריכה של איזה מזון תגרום לעלייה מהירה ברמת הסוכר בדם?",o:["לחם שיפון","עדשים מבושלות","פירה תפוחי אדמה","חזה עוף"],c:2,why:"בישול וריסוק מפרקים את העמילן — לכן לפירה יש אינדקס גליקמי גבוה."},
+   {src:"תשפ״ו",q:"מדוע צריכה עודפת של סיבים תזונתיים עלולה להזיק?",o:["גורמים לעלייה חדה בסוכר","הופכים לשומן טראנס","קושרים מינרלים (ברזל וסידן) ומונעים את ספיגתם","מונעים העברת ויטמין D"],c:2,why:"עודף סיבים ״תופס״ מינרלים כמו ברזל וסידן — והם לא נספגים. לכן לא יותר מ-30 גרם ביום."},
+   {src:"תשפ״ו",q:"איזה מזון מכיל את הכמות הגבוהה ביותר של פחמימות?",o:["חלב פרה","ביצי חופש","דגי סלמון","חזה עוף"],c:0,why:"בחלב יש לקטוז — סוכר החלב. בביצים, בדגים ובעוף כמעט אין פחמימות."},
+   {src:"תשפ״ד",q:"מהו תפקיד הגלוקוז בגוף?",o:["בניית רקמות","אספקת אנרגיה לתהליכי החיים","הובלת חמצן","קרישת דם"],c:1,why:"גלוקוז הוא ״הדלק״ של התאים — מפיקים ממנו אנרגיה בנשימה התאית."},
+   {src:"תש״ף",q:"איזה חומר אינו מתעכל בקיבה ובמעי?",o:["לקטוז","עמילן","תאית","חלבון"],c:2,why:"תאית היא סיב תזונתי — לגוף אין אנזים שמפרק אותה."},
+   {src:"תשפ״א · תשפ״ב",q:"באיזה מזון יש הכי פחות קלוריות (ל-100 גרם)?",o:["שמן זית","חמאה","סוכר לבן","שקדים"],c:2,why:"סוכר הוא פחמימה — 4 קק״ל לגרם. בשמן, בחמאה ובשקדים יש הרבה שומן — 9 קק״ל לגרם."},
+   {src:"תשפ״א",q:"איזה רכיב תזונתי מתחיל להתפרק כבר בפה?",o:["פחמימות","חלבונים","שומנים","ויטמינים"],c:0,why:"האנזים עמילאז שברוק מתחיל לפרק עמילן (פחמימה) כבר בפה."},
+   {src:"תשפ״ו",q:"איזה מזון יגרום לעלייה איטית ומתונה ברמת הסוכר בדם?",o:["סוכר לבן","דבש","תפוח אדמה מבושל","עדשים מבושלות"],c:3,why:"לעדשים אינדקס גליקמי נמוך — עשירות בסיבים וחלבון, ולכן הסוכר עולה לאט."},
+  ];
+  let deck=shuffle(Q).slice(0,12),idx=0,score=0,answered=false;
+  function render(){
+    answered=false; if(idx>=deck.length) return resultScreen(score,deck.length,examGame);
+    const it=deck[idx],prog=Math.round(idx/deck.length*100);
+    const order=shuffle([0,1,2,3]);
+    const html=order.map((oi,k)=>`<button class="opt" data-i="${oi}"><span class="l">${"אבגד"[k]}</span><span>${it.o[oi]}</span></button>`).join("");
+    stage.innerHTML=`<div class="top"><div class="score">ניקוד <b>${score}</b>/${deck.length}</div><div class="bar"><i style="width:${prog}%"></i></div></div>
+      <div class="kicker">שאלות בגרות · ${idx+1} מתוך ${deck.length}</div>
+      <div style="text-align:center"><span class="src">🎓 בגרות ${it.src}</span></div>
+      <div class="ask">${it.q}</div><div class="opts">${html}</div>
+      <div class="fb" id="fb"></div>
+      <div class="next" id="nextwrap"><button class="btn gold" id="nx">${idx===deck.length-1?'לתוצאות ←':'לשאלה הבאה ←'}</button></div>`;
+    const opts=[...stage.querySelectorAll('.opt')];
+    opts.forEach(b=>b.onclick=()=>{ if(answered)return; answered=true;
+      const ok=+b.dataset.i===it.c; if(ok)score++;
+      opts.forEach(x=>{x.disabled=true; if(+x.dataset.i===it.c)x.classList.add('correct');});
+      if(!ok)b.classList.add('wrong');
+      const fb=document.getElementById('fb'); fb.className='fb show '+(ok?'ok':'no');
+      fb.innerHTML=`<b>${ok?'נכון! ✓':'לא מדויק ✗'}</b> התשובה: ${it.o[it.c]}.<br>${it.why}`;
+      document.getElementById('nextwrap').classList.add('show');
+    });
+    document.getElementById('nx').onclick=()=>{idx++;render();};
+  }
+  render();
+}
+/* ---------- GAME 3: sort polysaccharides ---------- */
+function polyGame(){
+  const ITEMS=[
+    {nm:"עמילן",em:"🥔",h:"בתפוח אדמה, אורז ולחם",g:"store",why:"עמילן הוא חומר התשמורת של הצמח."},
+    {nm:"גליקוגן",em:"⚡",h:"נאגר בכבד ובשרירים",g:"store",why:"גליקוגן הוא חומר התשמורת של האדם ובעלי החיים."},
+    {nm:"תאית (צלולוזה)",em:"🥬",h:"בדופן תא הצמח",g:"insol",why:"תאית היא סיב תזונתי שלא מסיס במים — עובר במעי כמו ״מטאטא״."},
+    {nm:"סובין",em:"🌾",h:"הקליפה של גרעין החיטה",g:"insol",why:"סובין הוא סיב תזונתי שלא מסיס במים — מונע עצירות."},
+    {nm:"ליגנין",em:"🐄",h:"בתזונת בהמות",g:"insol",why:"ליגנין הוא סיב תזונתי שלא מסיס במים."},
+    {nm:"פקטין",em:"🍎",h:"בתפוחים, שזיפים ותפוזים",g:"sol",why:"פקטין הוא סיב מסיס במים — הופך לג׳ל וסופח כולסטרול וסוכר."},
+    {nm:"בטא-גלוקן",em:"🥣",h:"בשיבולת שועל ובשעורה",g:"sol",why:"בטא-גלוקן הוא סיב מסיס במים — הוא מסמיך את דייסת שיבולת השועל."},
+  ];
+  const NAMES={store:"חומר תשמורת",insol:"סיב לא מסיס במים",sol:"סיב מסיס במים"};
+  let deck=shuffle(ITEMS),idx=0,score=0,answered=false;
+  function render(){
+    answered=false; if(idx>=deck.length) return resultScreen(score,deck.length,polyGame);
+    const it=deck[idx],prog=Math.round(idx/deck.length*100);
+    stage.innerHTML=`<div class="top"><div class="score">ניקוד <b>${score}</b>/${deck.length}</div><div class="bar"><i style="width:${prog}%"></i></div></div>
+      <div class="kicker">מיון רב-סוכרים · ${idx+1} מתוך ${deck.length}</div>
+      <div class="prod"><div class="em">${it.em}</div><div class="nm">${it.nm}</div><div class="hint">${it.h}</div></div>
+      <div class="ask">לאיזו קבוצה של רב-סוכרים הוא שייך?</div>
+      <div class="bins">
+        <button class="bin b-mono" data-g="store">חומר תשמורת<small>מתפרק לאנרגיה</small></button>
+        <button class="bin b-poly" data-g="insol">סיב לא מסיס<small>״מטאטא״</small></button>
+        <button class="bin b-di" data-g="sol">סיב מסיס<small>״ספוג״ / ג׳ל</small></button>
+      </div>
+      <div class="fb" id="fb"></div>
+      <div class="next" id="nextwrap"><button class="btn gold" id="nx">${idx===deck.length-1?'לתוצאות ←':'הבא ←'}</button></div>`;
+    stage.querySelectorAll('.bin').forEach(b=>b.onclick=()=>{ if(answered)return; answered=true;
+      const ok=b.dataset.g===it.g; if(ok)score++;
+      stage.querySelectorAll('.bin').forEach(x=>{x.disabled=true;
+        if(x.dataset.g===it.g)x.classList.add('right'); else if(x===b)x.classList.add('wrongpick'); else x.classList.add('dim');});
+      const fb=document.getElementById('fb'); fb.className='fb show '+(ok?'ok':'no');
+      fb.innerHTML=`<b>${ok?'נכון! ✓':'לא מדויק ✗'}</b> ${it.nm} — ${NAMES[it.g]}.<br>${it.why}`;
+      document.getElementById('nextwrap').classList.add('show');});
+    document.getElementById('nx').onclick=()=>{idx++;render();};
+  }
+  render();
+}
+(function(){var r=(location.hash||'').replace('#','');if(r==='sort')sortGame();else if(r==='poly')polyGame();else if(r==='exam')examGame();else menu();})();
+</script>
+<script>
+/* read-aloud הקראה */
+(function(){
+  var lastPrompt=null;
+  function stopSpeak(){try{window.speechSynthesis.cancel();}catch(e){}}
+  function speak(t){if(!t)return;stopSpeak();try{var u=new SpeechSynthesisUtterance(t);u.lang='he-IL';u.rate=0.92;window.speechSynthesis.speak(u);}catch(e){}}
+  function grab(sel){var st=document.getElementById('stage');if(!st)return[];return [].slice.call(st.querySelectorAll(sel)).map(function(e){return (e.innerText||'').replace(/\s+/g,' ').trim();}).filter(Boolean);}
+  function fullText(){var parts=[];
+    ['.kicker','h1','.sub','.prod .nm','.prod .hint','.ask','.opt','.bin','.fb.show'].forEach(function(s){parts=parts.concat(grab(s));});
+    var out=[],seen={};parts.forEach(function(p){if(!seen[p]){seen[p]=1;out.push(p);}});return out.join('. ');}
+  function promptText(){return grab('h1').concat(grab('.ask'),grab('.prod .nm')).join(' ');}
+  var b=document.createElement('button');b.setAttribute('aria-label','הקראה');
+  b.style.cssText='position:fixed;bottom:16px;left:16px;z-index:99999;display:flex;align-items:center;gap:6px;padding:11px 16px;border-radius:99px;border:none;background:#1E7A3D;color:#fff;font-family:Arial,sans-serif;font-size:15px;font-weight:800;box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer';
+  b.innerHTML='🔊 הקראה';
+  b.onclick=function(){if(window.speechSynthesis&&window.speechSynthesis.speaking){stopSpeak();}else{speak(fullText());}};
+  document.body.appendChild(b);
+  var st=document.getElementById('stage');lastPrompt=promptText();
+  new MutationObserver(function(){var pt=promptText();if(pt&&pt!==lastPrompt){lastPrompt=pt;clearTimeout(window.__tts);window.__tts=setTimeout(function(){speak(fullText());},450);}}).observe(st,{childList:true,subtree:true});
+})();
+</script>
+</body>
+</html>
